@@ -1,6 +1,6 @@
 // /netlify/edge-functions/diagnostics-report/diagnostics-report.ts
 //
-// Crash report relay for TypeDB products (Console today; server and enterprise can follow).
+// Crash report relay for TypeDB products (Console, Core server and Cluster).
 // Clients post a provider-neutral payload here; this function maps it to the current error
 // tracking backend (PostHog error tracking) and forwards it. Swapping the backend later is
 // a change here only, with no client release needed.
@@ -11,7 +11,7 @@
 //
 // Request: POST application/json
 //   {
-//     "product": "console",            // console | server | enterprise
+//     "product": "console",            // console | server | cluster
 //     "version": "3.13.6",
 //     "install_id": "<opaque hash>",   // stable anonymous id per install
 //     "os": "macos", "arch": "aarch64",
@@ -38,7 +38,7 @@ export const config = {
 declare const Netlify: { env: { get(name: string): string | undefined } };
 
 const DEFAULT_POSTHOG_HOST = "https://us.i.posthog.com";
-const PRODUCTS = new Set(["console", "server", "enterprise"]);
+const PRODUCTS = new Set(["console", "server", "cluster"]);
 const MAX_BODY_BYTES = 256 * 1024;
 const MAX_FRAMES = 200;
 const MAX_STRING_CHARS = 16 * 1024;
