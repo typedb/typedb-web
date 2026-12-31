@@ -102,7 +102,12 @@ td-rich-text {
 
     table {
         width: 100%;
+        table-layout: auto;
         @include mixins.content-table;
+
+        @media (max-width: media.$max-width-mobile) {
+            overflow-wrap: anywhere;
+        }
     }
 
     a {
