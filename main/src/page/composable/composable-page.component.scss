@@ -53,12 +53,9 @@ td-composable-page {
             }
 
             @media (min-width: 900px) {
-                td-scroll-pane {
-                    overflow: visible;
-                }
-
-                .ss-container {
-                    overflow: visible;
+                // Room for the card shadow inside the scroll pane, which clips its content
+                .td-cards {
+                    padding-bottom: 8px;
                 }
 
                 .td-card {
