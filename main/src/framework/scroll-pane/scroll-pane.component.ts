@@ -5,6 +5,7 @@ import {
     ElementRef,
     HostBinding, Inject,
     Input,
+    OnDestroy,
     NgZone,
     ViewChild,
     ViewEncapsulation,
@@ -20,7 +21,7 @@ import { IconComponent } from "../icon/icon.component";
     standalone: true,
     imports: [IconComponent],
 })
-export class ScrollPaneComponent implements AfterViewInit {
+export class ScrollPaneComponent implements AfterViewInit, OnDestroy {
     @Input() color: "deep-purple" | "black-purple" = "black-purple";
     @Input() showControls = false;
     @Input() collectionItemWidth = 360;
@@ -40,6 +41,8 @@ export class ScrollPaneComponent implements AfterViewInit {
     @HostBinding("class.hide-left-shadow") get hasHideLeftShadowClass() {
         return this.hideLeftShadow;
     }
+
+    private resizeObserver?: ResizeObserver;
 
     constructor(private ngZone: NgZone, @Inject(DOCUMENT) private doc: Document) {}
 
@@ -75,6 +78,13 @@ export class ScrollPaneComponent implements AfterViewInit {
 
             scrollEl.addEventListener("scroll", handleScroll, { passive: true });
             handleScroll();
+
+            // Content can arrive after first render (e.g. async blog posts), so recheck when it resizes
+            if (typeof ResizeObserver !== "undefined") {
+                this.resizeObserver = new ResizeObserver(handleScroll);
+                this.resizeObserver.observe(scrollEl);
+                Array.from(scrollEl.children).forEach((child) => this.resizeObserver!.observe(child));
+            }
 
             let isDragging = false;
             let startX = 0;
@@ -113,6 +123,10 @@ export class ScrollPaneComponent implements AfterViewInit {
                 }
             }, true); // <-- use capture phase to intercept early
         });
+    }
+
+    ngOnDestroy(): void {
+        this.resizeObserver?.disconnect();
     }
 
     scrollBy(direction: 1 | -1) {
